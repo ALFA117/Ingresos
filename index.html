@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingresos - Sistema Financiero Personal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a3e 50%, #0f1729 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* Efectos de fondo animados */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 0, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* ESTILOS DEL LOGIN */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-box {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2),
+                        inset 0 0 20px rgba(120, 0, 255, 0.1);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #00ffff, #7000ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .developer-info {
+            background: rgba(0, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .developer-info p {
+            margin: 8px 0;
+            color: #00ffff;
+            font-size: 0.95em;
+        }
+
+        .developer-info strong {
+            color: #7000ff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffff;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00ffff, #7000ff);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 255, 255, 0.5);
+        }
+
+        .error-message {
+            background: rgba(255, 0, 100, 0.2);
+            border: 1px solid rgba(255, 0, 100, 0.5);
+            color: #ff0064;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        /* ESTILOS DEL SISTEMA PRINCIPAL */
+        .main-container {
+            display: none;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            margin-bottom: 25px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2em;
+            background: linear-gradient(135deg, #00ffff, #7000ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00ffff, #7000ff);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #7000ff, #ff00ff);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff0064, #ff6b00);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .stat-card h3 {
+            color: #00ffff;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ffff, #7000ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .table-container {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            overflow-x: auto;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th {
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            font-weight: 600;
+            position: relative;
+        }
+
+        td {
+            padding: 10px 12px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        input[type="number"],
+        input[type="text"],
+        input[type="date"] {
+            width: 100%;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 5px;
+            color: #fff;
+            font-size: 0.95em;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+        }
+
+        .total-row {
+            background: rgba(120, 0, 255, 0.2);
+            font-weight: 700;
+        }
+
+        .total-row td {
+            color: #7000ff;
+            border-color: rgba(120, 0, 255, 0.3);
+        }
+
+        .btn-small {
+            padding: 5px 12px;
+            font-size: 0.85em;
+            margin: 2px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.3);
+        }
+
+        .modal-content h2 {
+            color: #00ffff;
+            margin-bottom: 20px;
+        }
+
+        .delete-column-btn {
+            background: rgba(255, 0, 100, 0.2);
+            border: 1px solid rgba(255, 0, 100, 0.5);
+            color: #ff0064;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        .delete-column-btn:hover {
+            background: rgba(255, 0, 100, 0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- PANTALLA DE LOGIN -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>⚡ INGRESOS ⚡</h1>
+                <p style="color: #7000ff;">Sistema Financiero Personal</p>
+            </div>
+
+            <div class="developer-info">
+                <p><strong>Proyecto:</strong> Ingresos</p>
+                <p><strong>Desarrollador:</strong> Edgar López Baeza</p>
+                <p><strong>Profesión:</strong> Ingeniero en Sistemas Computacionales</p>
+                <p><strong>Contacto:</strong> 5526617041</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-login">INICIAR SESIÓN</button>
+                <div class="error-message" id="errorMessage">
+                    Usuario o contraseña incorrectos
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SISTEMA PRINCIPAL -->
+    <div class="main-container" id="mainSystem">
+        <div class="header">
+            <h1>💰 SISTEMA DE INGRESOS</h1>
+            <p style="color: #00ffff;">Control Financiero Personal</p>
+            <div class="header-controls">
+                <button class="btn" onclick="app.addDay()">+ Agregar Día</button>
+                <button class="btn btn-secondary" onclick="app.showAddColumnModal('income')">+ Columna Ingreso</button>
+                <button class="btn btn-secondary" onclick="app.showAddColumnModal('expense')">+ Columna Gasto</button>
+                <button class="btn btn-danger" onclick="app.clearAllData()">Limpiar Todo</button>
+                <button class="btn" onclick="app.logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Total Día</h3>
+                <div class="value" id="totalDay">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Semana</h3>
+                <div class="value" id="totalWeek">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Mes</h3>
+                <div class="value" id="totalMonth">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>Balance</h3>
+                <div class="value" id="totalBalance">$0.00</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="mainTable">
+                <thead id="tableHeader"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL PARA AGREGAR COLUMNAS -->
+    <div class="modal" id="columnModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Agregar Columna</h2>
+            <div class="form-group">
+                <label>Nombre de la columna</label>
+                <input type="text" id="columnName">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn" onclick="app.addColumn()">Agregar</button>
+                <button class="btn btn-danger" onclick="app.closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // APLICACIÓN PRINCIPAL
+        const app = {
+            currentUser: null,
+            currentColumnType: null,
+            data: {
+                days: [],
+                incomeColumns: ['Sueldo Base', 'Tiempo Extra'],
+                expenseColumns: ['Transporte', 'Comida']
+            },
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                this.checkAuth();
+            },
+
+            setupEventListeners() {
+                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleLogin();
+                });
+            },
+
+            checkAuth() {
+                const user = localStorage.getItem('currentUser');
+                if (user) {
+                    this.currentUser = user;
+                    this.showMainSystem();
+                }
+            },
+
+            handleLogin() {
+                const username = document.getElementById('username').value.toLowerCase().trim();
+                const password = document.getElementById('password').value.toLowerCase().trim();
+                const errorMsg = document.getElementById('errorMessage');
+
+                if (username === 'alfa117' && password === '8908') {
+                    this.currentUser = username;
+                    localStorage.setItem('currentUser', username);
+                    errorMsg.style.display = 'none';
+                    this.showMainSystem();
+                } else {
+                    errorMsg.style.display = 'block';
+                }
+            },
+
+            logout() {
+                localStorage.removeItem('currentUser');
+                this.currentUser = null;
+                document.getElementById('mainSystem').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            },
+
+            showMainSystem() {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainSystem').style.display = 'block';
+                this.render();
+                this.calculateTotals();
+            },
+
+            loadData() {
+                const saved = localStorage.getItem('financialData');
+                if (saved) {
+                    this.data = JSON.parse(saved);
+                }
+                // Si no hay días, agregar uno inicial
+                if (this.data.days.length === 0) {
+                    this.addDay();
+                }
+            },
+
+            saveData() {
+                localStorage.setItem('financialData', JSON.stringify(this.data));
+            },
+
+            addDay() {
+                const newDay = {
+                    id: Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    incomes: {},
+                    expenses: {}
+                };
+                
+                // Inicializar todas las columnas de ingresos
+                this.data.incomeColumns.forEach(col => {
+                    newDay.incomes[col] = 0;
+                });
+                
+                // Inicializar todas las columnas de gastos
+                this.data.expenseColumns.forEach(col => {
+                    newDay.expenses[col] = 0;
+                });
+
+                this.data.days.push(newDay);
+                this.saveData();
+                this.render();
+                this.calculateTotals();
+            },
+
+            deleteDay(id) {
+                if (confirm('¿Seguro que deseas eliminar este día?')) {
+                    this.data.days = this.data.days.filter(d => d.id !== id);
+                    this.saveData();
+                    this.render();
+                    this.calculateTotals();
+                }
+            },
+
+            showAddColumnModal(type) {
+                this.currentColumnType = type;
+                const modal = document.getElementById('columnModal');
+                const title = document.getElementById('modalTitle');
+                title.textContent = type === 'income' ? 'Agregar Columna de Ingreso' : 'Agregar Columna de Gasto';
+                document.getElementById('columnName').value = '';
+                modal.style.display = 'flex';
+            },
+
+            closeModal() {
+                document.getElementById('columnModal').style.display = 'none';
+            },
+
+            addColumn() {
+                const name = document.getElementById('columnName').value.trim();
+                if (!name) {
+                    alert('Por favor ingresa un nombre para la columna');
+                    return;
+                }
+
+                if (this.currentColumnType === 'income') {
+                    if (this.data.incomeColumns.includes(name)) {
+                        alert('Esta columna ya existe');
+                        return;
+                    }
+                    this.data.incomeColumns.push(name);
+                    // Agregar la columna a todos los días existentes
+                    this.data.days.forEach(day => {
+                        day.incomes[name] = 0;
+                    });
+                } else {
+                    if (this.data.expenseColumns.includes(name)) {
+                        alert('Esta columna ya existe');
+                        return;
+                    }
+                    this.data.expenseColumns.push(name);
+                    // Agregar la columna a todos los días existentes
+                    this.data.days.forEach(day => {
+                        day.expenses[name] = 0;
+                    });
+                }
+
+                this.saveData();
+                this.render();
+                this.calculateTotals();
+                this.closeModal();
+            },
+
+            deleteColumn(name, type) {
+                if (!confirm(`¿Seguro que deseas eliminar la columna "${name}"?`)) {
+                    return;
+                }
+
+                if (type === 'income') {
+                    this.data.incomeColumns = this.data.incomeColumns.filter(c => c !== name);
+                    this.data.days.forEach(day => {
+                        delete day.incomes[name];
+                    });
+                } else {
+                    this.data.expenseColumns = this.data.expenseColumns.filter(c => c !== name);
+                    this.data.days.forEach(day => {
+                        delete day.expenses[name];
+                    });
+                }
+
+                this.saveData();
+                this.render();
+                this.calculateTotals();
+            },
+
+            updateValue(dayId, type, column, value) {
+                const day = this.data.days.find(d => d.id === dayId);
+                if (day) {
+                    const numValue = parseFloat(value) || 0;
+                    if (type === 'income') {
+                        day.incomes[column] = numValue;
+                    } else if (type === 'expense') {
+                        day.expenses[column] = numValue;
+                    } else if (type === 'date') {
+                        day.date = value;
+                    }
+                    this.saveData();
+                    this.calculateTotals();
+                }
+            },
+
+            calculateDayTotal(day) {
+                const totalIncome = Object.values(day.incomes).reduce((sum, val) => sum + val, 0);
+                const totalExpense = Object.values(day.expenses).reduce((sum, val) => sum + val, 0);
+                return totalIncome - totalExpense;
+            },
+
+            calculateTotals() {
+                if (this.data.days.length === 0) {
+                    document.getElementById('totalDay').textContent = '$0.00';
+                    document.getElementById('totalWeek').textContent = '$0.00';
+                    document.getElementById('totalMonth').textContent = '$0.00';
+                    document.getElementById('totalBalance').textContent = '$0.00';
+                    return;
+                }
+
+                const now = new Date();
+                const today = now.toISOString().split('T')[0];
+                
+                // Total del día actual
+                const todayData = this.data.days.find(d => d.date === today);
+                const totalDay = todayData ? this.calculateDayTotal(todayData) : 0;
+
+                // Total de la semana (últimos 7 días)
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                const totalWeek = this.data.days
+                    .filter(d => new Date(d.date) >= weekAgo)
+                    .reduce((sum, day) => sum + this.calculateDayTotal(day), 0);
+
+                // Total del mes actual
+                const currentMonth = now.getMonth();
+                const currentYear = now.getFullYear();
+                const totalMonth = this.data.days
+                    .filter(d => {
+                        const date = new Date(d.date);
+                        return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+                    })
+                    .reduce((sum, day) => sum + this.calculateDayTotal(day), 0);
+
+                // Balance total
+                const totalBalance = this.data.days.reduce((sum, day) => sum + this.calculateDayTotal(day), 0);
+
+                document.getElementById('totalDay').textContent = `$${totalDay.toFixed(2)}`;
+                document.getElementById('totalWeek').textContent = `$${totalWeek.toFixed(2)}`;
+                document.getElementById('totalMonth').textContent = `$${totalMonth.toFixed(2)}`;
+                document.getElementById('totalBalance').textContent = `$${totalBalance.toFixed(2)}`;
+            },
+
+            render() {
+                // Renderizar encabezados
+                let headerHTML = '<tr><th>Fecha</th>';
+                
+                // Columnas de ingresos
+                this.data.incomeColumns.forEach(col => {
+                    headerHTML += `<th style="background: rgba(0, 255, 100, 0.1);">
+                        ${col}
+                        <button class="delete-column-btn" onclick="app.deleteColumn('${col}', 'income')">✕</button>
+                    </th>`;
+                });
+                
+                // Columnas de gastos
+                this.data.expenseColumns.forEach(col => {
+                    headerHTML += `<th style="background: rgba(255, 100, 0, 0.1);">
+                        ${col}
+                        <button class="delete-column-btn" onclick="app.deleteColumn('${col}', 'expense')">✕</button>
+                    </th>`;
+                });
+                
+                headerHTML += '<th>Total Día</th><th>Acciones</th></tr>';
+                document.getElementById('tableHeader').innerHTML = headerHTML;
+
+                // Renderizar filas de datos
+                let bodyHTML = '';
+                this.data.days.forEach(day => {
+                    bodyHTML += `<tr>
+                        <td><input type="date" value="${day.date}" onchange="app.updateValue(${day.id}, 'date', null, this.value)"></td>`;
+                    
+                    // Inputs de ingresos
+                    this.data.incomeColumns.forEach(col => {
+                        bodyHTML += `<td>
+                            <input type="number" step="0.01" value="${day.incomes[col] || 0}" 
+                                   onchange="app.updateValue(${day.id}, 'income', '${col}', this.value)">
+                        </td>`;
+                    });
+                    
+                    // Inputs de gastos
+                    this.data.expenseColumns.forEach(col => {
+                        bodyHTML += `<td>
+                            <input type="number" step="0.01" value="${day.expenses[col] || 0}" 
+                                   onchange="app.updateValue(${day.id}, 'expense', '${col}', this.value)">
+                        </td>`;
+                    });
+                    
+                    const dayTotal = this.calculateDayTotal(day);
+                    bodyHTML += `
+                        <td style="font-weight: 700; color: ${dayTotal >= 0 ? '#00ff00' : '#ff0064'};">
+                            $${dayTotal.toFixed(2)}
+                        </td>
+                        <td>
+                            <button class="btn btn-danger btn-small" onclick="app.deleteDay(${day.id})">Eliminar</button>
+                        </td>
+                    </tr>`;
+                });
+
+                // Fila de totales
+                bodyHTML += '<tr class="total-row"><td><strong>TOTALES</strong></td>';
+                
+                // Totales de ingresos
+                this.data.incomeColumns.forEach(col => {
+                    const total = this.data.days.reduce((sum, day) => sum + (day.incomes[col] || 0), 0);
+                    bodyHTML += `<td><strong>$${total.toFixed(2)}</strong></td>`;
+                });
+                
+                // Totales de gastos
+                this.data.expenseColumns.forEach(col => {
+                    const total = this.data.days.reduce((sum, day) => sum + (day.expenses[col] || 0), 0);
+                    bodyHTML += `<td><strong>$${total.toFixed(2)}</strong></td>`;
+                });
+                
+                const grandTotal = this.data.days.reduce((sum, day) => sum + this.calculateDayTotal(day), 0);
+                bodyHTML += `<td><strong>$${grandTotal.toFixed(2)}</strong></td><td></td></tr>`;
+
+                document.getElementById('tableBody').innerHTML = bodyHTML;
+            },
+
+            clearAllData() {
+                if (confirm('⚠️ ADVERTENCIA: Esto eliminará TODOS los datos permanentemente. ¿Estás seguro?')) {
+                    if (confirm('¿REALMENTE seguro? Esta acción no se puede deshacer.')) {
+                        this.data = {
+                            days: [],
+                            incomeColumns: ['Sueldo Base', 'Tiempo Extra'],
+                            expenseColumns: ['Transporte', 'Comida']
+                        };
+                        this.saveData();
+                        this.addDay();
+                        this.render();
+                        this.calculateTotals();
+                        alert('Todos los datos han sido eliminados');
+                    }
+                }
+            }
+        };
+
+        // Inicializar la aplicación cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
